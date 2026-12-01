@@ -21,15 +21,17 @@ export function getFromStorage<T>(key: string, fallback: T): T {
 export function setToStorage(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch { /* quota exceeded or private browsing */ }
+  } catch {
+    /* quota exceeded or private browsing */
+  }
 }
 
 // ── File I/O ─────────────────────────────────────────────────
 
 export function downloadFile(content: string, filename: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
-  const url  = URL.createObjectURL(blob);
-  const a    = Object.assign(document.createElement('a'), { href: url, download: filename });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -38,7 +40,8 @@ export function downloadFile(content: string, filename: string, mimeType: string
 
 export function fuzzyMatch(query: string, text: string): boolean {
   if (!query) return true;
-  const q = query.toLowerCase(), t = text.toLowerCase();
+  const q = query.toLowerCase(),
+    t = text.toLowerCase();
   let qi = 0;
   for (let i = 0; i < t.length && qi < q.length; i++) if (t[i] === q[qi]) qi++;
   return qi === q.length;
@@ -47,26 +50,50 @@ export function fuzzyMatch(query: string, text: string): boolean {
 // ── Caret coordinates (for slash palette positioning) ─────────
 
 export function getCaretCoordinates(el: HTMLTextAreaElement, pos: number) {
-  const div      = document.createElement('div');
+  const div = document.createElement('div');
   const computed = window.getComputedStyle(el);
-  const props    = [
-    'direction','boxSizing','width','height','overflowX','overflowY',
-    'borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth',
-    'paddingTop','paddingRight','paddingBottom','paddingLeft',
-    'fontStyle','fontVariant','fontWeight','fontStretch','fontSize',
-    'lineHeight','fontFamily','textAlign','textTransform','textIndent',
-    'textDecoration','letterSpacing','wordSpacing','tabSize',
+  const props = [
+    'direction',
+    'boxSizing',
+    'width',
+    'height',
+    'overflowX',
+    'overflowY',
+    'borderTopWidth',
+    'borderRightWidth',
+    'borderBottomWidth',
+    'borderLeftWidth',
+    'paddingTop',
+    'paddingRight',
+    'paddingBottom',
+    'paddingLeft',
+    'fontStyle',
+    'fontVariant',
+    'fontWeight',
+    'fontStretch',
+    'fontSize',
+    'lineHeight',
+    'fontFamily',
+    'textAlign',
+    'textTransform',
+    'textIndent',
+    'textDecoration',
+    'letterSpacing',
+    'wordSpacing',
+    'tabSize',
   ];
-  Object.assign(div.style, { position:'absolute', visibility:'hidden', whiteSpace:'pre-wrap', wordWrap:'break-word', overflow:'hidden' });
-  props.forEach(p => { (div.style as unknown as Record<string,string>)[p] = computed.getPropertyValue(p); });
+  Object.assign(div.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', wordWrap: 'break-word', overflow: 'hidden' });
+  props.forEach((p) => {
+    (div.style as unknown as Record<string, string>)[p] = computed.getPropertyValue(p);
+  });
   document.body.appendChild(div);
   div.textContent = el.value.substring(0, pos);
   const span = document.createElement('span');
   span.textContent = el.value.substring(pos) || '.';
   div.appendChild(span);
   const result = {
-    top:    span.offsetTop  + parseInt(computed.borderTopWidth),
-    left:   span.offsetLeft + parseInt(computed.borderLeftWidth),
+    top: span.offsetTop + parseInt(computed.borderTopWidth),
+    left: span.offsetLeft + parseInt(computed.borderLeftWidth),
     height: parseInt(computed.lineHeight) || 22,
   };
   document.body.removeChild(div);
@@ -96,8 +123,7 @@ function cssFamily(name: string): string {
 
 export function getActiveFontUrl(b: BrandingConfig): string {
   const name = b.customFontName.trim();
-  return b.customFontUrl.trim()
-    || (name ? googleFontUrl(name) : `https://fonts.googleapis.com/css2?family=${b.font}:wght@400;600;700&display=swap`);
+  return b.customFontUrl.trim() || (name ? googleFontUrl(name) : `https://fonts.googleapis.com/css2?family=${b.font}:wght@400;600;700&display=swap`);
 }
 
 export function getActiveFontFamily(b: BrandingConfig): string {
@@ -113,8 +139,8 @@ export function getFontUrls(b: BrandingConfig): string[] {
   const urls = [
     getActiveFontUrl(b),
     roleUrl(b.headingFontName, b.headingFontUrl),
-    roleUrl(b.quoteFontName,   b.quoteFontUrl),
-    roleUrl(b.monoFontName,    b.monoFontUrl),
+    roleUrl(b.quoteFontName, b.quoteFontUrl),
+    roleUrl(b.monoFontName, b.monoFontUrl),
   ].filter(Boolean);
   return [...new Set(urls)];
 }
@@ -129,8 +155,8 @@ export function getFontStacks(b: BrandingConfig): { text: string; heading: strin
   return {
     text,
     heading: withFallback(b.headingFontName, text),
-    quote:   withFallback(b.quoteFontName,   text),
-    mono:    withFallback(b.monoFontName,    'monospace'),
+    quote: withFallback(b.quoteFontName, text),
+    mono: withFallback(b.monoFontName, 'monospace'),
   };
 }
 
@@ -148,9 +174,16 @@ export function normalizeHex(color: string, fallback: string): string {
   const rgb = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i);
   if (rgb) {
     const alpha = rgb[4] === undefined ? 1 : Math.min(1, Number(rgb[4]));
-    return '#' + [rgb[1], rgb[2], rgb[3]]
-      .map(v => Math.min(255, Math.round(Number(v) * alpha + 255 * (1 - alpha))).toString(16).padStart(2, '0'))
-      .join('');
+    return (
+      '#' +
+      [rgb[1], rgb[2], rgb[3]]
+        .map((v) =>
+          Math.min(255, Math.round(Number(v) * alpha + 255 * (1 - alpha)))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+    );
   }
   return fallback;
 }
@@ -192,12 +225,15 @@ export function resolveHeaderStyle(block: HeaderBlock, b: BrandingConfig) {
   const inner = componentRadius(b, 'headerRadius');
   const outer = concentricRadius(inner, HEADER_PADDING);
   return {
-    bg:          block.bg ?? b.headerBg,
-    textColor:   block.textColor ?? b.headerText,
+    bg: block.bg ?? b.headerBg,
+    textColor: block.textColor ?? b.headerText,
     // Explicit block radius is a legacy/manual override; keep it sane relative to the block height.
-    radius:      block.radius === undefined
-      ? `${outer}px ${outer}px 0 0`
-      : block.radius.includes('min(') ? block.radius : `min(${block.radius}, ${Math.round(block.height / 2)}px)`,
+    radius:
+      block.radius === undefined
+        ? `${outer}px ${outer}px 0 0`
+        : block.radius.includes('min(')
+          ? block.radius
+          : `min(${block.radius}, ${Math.round(block.height / 2)}px)`,
     /** Radius the content inside the header (logo) shows: the configured "inner" radius. */
     innerRadius: `${inner}px`,
   };
@@ -206,9 +242,9 @@ export function resolveHeaderStyle(block: HeaderBlock, b: BrandingConfig) {
 export function resolveFooterStyle(block: FooterBlock, b: BrandingConfig) {
   const outer = concentricRadius(componentRadius(b, 'footerRadius'), FOOTER_PADDING);
   return {
-    bg:        block.bg ?? b.footerBg,
+    bg: block.bg ?? b.footerBg,
     textColor: block.textColor ?? b.footerText,
-    radius:    block.radius ?? `0 0 ${outer}px ${outer}px`,
+    radius: block.radius ?? `0 0 ${outer}px ${outer}px`,
   };
 }
 

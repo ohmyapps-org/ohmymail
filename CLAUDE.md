@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+
 # OhMyMail — Claude Context
 
 ## What this project is
@@ -29,21 +30,53 @@ Everything is in `App.tsx`. There are no sub-components or separate modules yet.
 ## Key types
 
 ```ts
-interface Template { id: string; name: string; content: string; createdAt: number }
-interface BrandingConfig { companyName, logoUrl, primaryColor, accentColor, fontFamily, fontSize, headerBg, headerText, headerRadius, footerBg, footerText, footerRadius, bodyBg, bodyText, linkColor }
-interface Toast { id: string; message: string; type: 'success' | 'error' | 'info' }
-interface SlashCommandDef { name: string; description: string; icon: ReactNode; insert: string | (() => void) }
+interface Template {
+  id: string;
+  name: string;
+  content: string;
+  createdAt: number;
+}
+interface BrandingConfig {
+  companyName;
+  logoUrl;
+  primaryColor;
+  accentColor;
+  fontFamily;
+  fontSize;
+  headerBg;
+  headerText;
+  headerRadius;
+  footerBg;
+  footerText;
+  footerRadius;
+  bodyBg;
+  bodyText;
+  linkColor;
+}
+interface Toast {
+  id: string;
+  message: string;
+  type: 'success' | 'error' | 'info';
+}
+interface SlashCommandDef {
+  name: string;
+  description: string;
+  icon: ReactNode;
+  insert: string | (() => void);
+}
 ```
 
 ## localStorage keys
 
-| Key | Contents |
-|---|---|
-| `mailforge_autosave` | Current Markdown content |
-| `mailforge_title` | Email title string |
-| `mailforge_templates` | JSON array of `Template` |
-| `mailforge_branding` | JSON object of `BrandingConfig` |
+| Key                   | Contents                        |
+| --------------------- | ------------------------------- |
+| `mailforge_autosave`  | Current Markdown content        |
+| `mailforge_title`     | Email title string              |
+| `mailforge_templates` | JSON array of `Template`        |
+| `mailforge_branding`  | JSON object of `BrandingConfig` |
+
 =======
+
 # CLAUDE.md
 
 ## Project
@@ -51,7 +84,8 @@ interface SlashCommandDef { name: string; description: string; icon: ReactNode; 
 OhMyMail — a markdown-to-email editor. React 19 + TypeScript + Vite + Tailwind CSS 4.
 
 Package manager: **Bun** (`bun.lock` is present; use `bun` for all install/run commands).
->>>>>>> 71e0477 (chore: add README, CLAUDE.md, and Husky conventional commits setup)
+
+> > > > > > > 71e0477 (chore: add README, CLAUDE.md, and Husky conventional commits setup)
 
 ## Commands
 
@@ -107,6 +141,7 @@ Format: `type(scope): description`
 Common types: `feat`, `fix`, `chore`, `refactor`, `style`, `docs`, `test`, `perf`
 
 Examples:
+
 ```
 feat(commands): add table slash command
 fix(export): correct font-face injection for custom fonts

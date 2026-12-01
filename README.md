@@ -40,12 +40,12 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ## Scripts
 
-| Script              | Description                       |
-| ------------------- | --------------------------------- |
-| `bun dev`           | Start the Vite dev server         |
-| `bun run build`     | Type-check and build to `dist/`   |
-| `bun run lint`      | Run ESLint                        |
-| `bun run preview`   | Preview the production build      |
+| Script            | Description                     |
+| ----------------- | ------------------------------- |
+| `bun dev`         | Start the Vite dev server       |
+| `bun run build`   | Type-check and build to `dist/` |
+| `bun run lint`    | Run ESLint                      |
+| `bun run preview` | Preview the production build    |
 
 ## License
 

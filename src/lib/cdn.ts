@@ -38,23 +38,30 @@ function pickString(o: Record<string, unknown>, keys: string[]): string {
 }
 
 function toImage(entry: unknown, base: string): CdnImage | null {
-  const raw = typeof entry === 'string'
-    ? { url: entry }
-    : entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : null;
+  const raw = typeof entry === 'string' ? { url: entry } : entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : null;
   if (!raw) return null;
 
   const rel = pickString(raw, ['url', 'src', 'href', 'publicUrl', 'public_url', 'link']);
   if (!rel) return null;
 
   let url: string;
-  try { url = new URL(rel, base).toString(); } catch { return null; }
+  try {
+    url = new URL(rel, base).toString();
+  } catch {
+    return null;
+  }
 
   const thumbRel = pickString(raw, ['thumb', 'thumbnail', 'thumbnailUrl', 'preview']);
   let thumb = url;
-  if (thumbRel) { try { thumb = new URL(thumbRel, base).toString(); } catch { /* keep url */ } }
+  if (thumbRel) {
+    try {
+      thumb = new URL(thumbRel, base).toString();
+    } catch {
+      /* keep url */
+    }
+  }
 
-  const file = pickString(raw, ['filename', 'fileName', 'name', 'key'])
-    || decodeURIComponent(url.split('/').pop()?.split('?')[0] ?? url);
+  const file = pickString(raw, ['filename', 'fileName', 'name', 'key']) || decodeURIComponent(url.split('/').pop()?.split('?')[0] ?? url);
   const title = pickString(raw, ['title']);
   const tags = Array.isArray(raw.tags) ? raw.tags.filter((t): t is string => typeof t === 'string') : [];
 
@@ -74,7 +81,7 @@ export function normalizeEndpoint(raw: string): string {
   if (u.pathname === '/' || u.pathname === '') u.pathname = '/api/assets';
   if (u.pathname.replace(/\/+$/, '') === '/api/assets') {
     if (!u.searchParams.has('folder')) u.searchParams.set('folder', 'images');
-    if (!u.searchParams.has('limit'))  u.searchParams.set('limit', '500');
+    if (!u.searchParams.has('limit')) u.searchParams.set('limit', '500');
   }
   return u.toString();
 }
@@ -96,7 +103,7 @@ export async function fetchCdnIdentity(config: CdnConfig, signal?: AbortSignal):
       signal,
     });
     if (!res.ok) return null;
-    const d = await res.json() as Partial<CdnIdentity>;
+    const d = (await res.json()) as Partial<CdnIdentity>;
     return {
       name: d.name ?? null,
       kind: String(d.kind ?? ''),
@@ -116,7 +123,11 @@ export async function fetchCdnIdentity(config: CdnConfig, signal?: AbortSignal):
 export async function fetchCdnImages(config: CdnConfig, signal?: AbortSignal): Promise<CdnImage[]> {
   if (!config.url.trim()) throw new Error('missing-url');
   let url: string;
-  try { url = normalizeEndpoint(config.url); } catch { throw new Error('missing-url'); }
+  try {
+    url = normalizeEndpoint(config.url);
+  } catch {
+    throw new Error('missing-url');
+  }
 
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (config.token.trim()) headers.Authorization = `Bearer ${config.token.trim()}`;
@@ -129,11 +140,9 @@ export async function fetchCdnImages(config: CdnConfig, signal?: AbortSignal): P
   const list = Array.isArray(data)
     ? data
     : data && typeof data === 'object'
-      ? ['items', 'files', 'images', 'data', 'results']
-          .map(k => (data as Record<string, unknown>)[k])
-          .find(Array.isArray) as unknown[] | undefined
+      ? (['items', 'files', 'images', 'data', 'results'].map((k) => (data as Record<string, unknown>)[k]).find(Array.isArray) as unknown[] | undefined)
       : undefined;
   if (!list) throw new Error('bad-format');
 
-  return list.map(e => toImage(e, url)).filter((i): i is CdnImage => i !== null);
+  return list.map((e) => toImage(e, url)).filter((i): i is CdnImage => i !== null);
 }

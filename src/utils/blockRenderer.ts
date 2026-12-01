@@ -4,10 +4,21 @@ import { APP_CONFIG } from '../config/app.config';
 import { ICON_SVGS, FONT_SIZE_MAP, FOOTER_PADDING, HEADER_PADDING, DIVIDER_COLOR } from '../constants';
 import { escapeHtml, getFontStacks, getFontUrls, normalizeHex, resolveFooterStyle, resolveHeaderStyle, resolveRadius } from '../utils';
 import type {
-  Block, BrandingConfig,
-  MarkdownBlock, HeaderBlock, FooterBlock, BadgeBlock, DividerBlock,
-  ImageBlock, ButtonBlock, IconBlock, FontBlock, SpacerBlock,
-  ColumnsBlock, SocialBlock, InlineBlock,
+  Block,
+  BrandingConfig,
+  MarkdownBlock,
+  HeaderBlock,
+  FooterBlock,
+  BadgeBlock,
+  DividerBlock,
+  ImageBlock,
+  ButtonBlock,
+  IconBlock,
+  FontBlock,
+  SpacerBlock,
+  ColumnsBlock,
+  SocialBlock,
+  InlineBlock,
 } from '../types';
 
 // ── Icon SVG lookup (adapted from ICON_SVGS in constants) ────
@@ -23,12 +34,12 @@ function renderIconSvg(name: string, size: number, color: string): string {
   }
   // Social platform fallback SVGs (minimal paths for email-safe rendering)
   const socialSvgs: Record<string, string> = {
-    twitter:   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>`,
-    linkedin:  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>`,
+    twitter: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>`,
+    linkedin: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>`,
     instagram: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>`,
-    github:    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>`,
-    youtube:   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>`,
-    tiktok:    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
+    github: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>`,
+    youtube: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>`,
+    tiktok: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
   };
   return socialSvgs[name.toLowerCase()] ?? `<span style="font-size:11px;opacity:0.5;">[icon:${name}]</span>`;
 }
@@ -95,11 +106,16 @@ function renderSpacer(block: SpacerBlock): string {
 
 function renderInlineBlock(block: InlineBlock, branding: BrandingConfig): string {
   switch (block.type) {
-    case 'markdown': return renderMarkdown(block, branding);
-    case 'badge':    return renderBadge(block, branding);
-    case 'image':    return renderImage(block, branding);
-    case 'icon':     return renderIcon(block);
-    case 'button':   return renderButton(block, branding);
+    case 'markdown':
+      return renderMarkdown(block, branding);
+    case 'badge':
+      return renderBadge(block, branding);
+    case 'image':
+      return renderImage(block, branding);
+    case 'icon':
+      return renderIcon(block);
+    case 'button':
+      return renderButton(block, branding);
     default: {
       const _exhaustive: never = block;
       return String(_exhaustive);
@@ -110,8 +126,8 @@ function renderInlineBlock(block: InlineBlock, branding: BrandingConfig): string
 function renderColumns(block: ColumnsBlock, branding: BrandingConfig): string {
   // Email-safe two-column layout using table (NOT flexbox/grid)
   const rightWidth = `${100 - parseInt(block.leftWidth)}%`;
-  const leftHtml  = block.left.map(b  => renderInlineBlock(b, branding)).join('');
-  const rightHtml = block.right.map(b => renderInlineBlock(b, branding)).join('');
+  const leftHtml = block.left.map((b) => renderInlineBlock(b, branding)).join('');
+  const rightHtml = block.right.map((b) => renderInlineBlock(b, branding)).join('');
 
   return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
   <tr>
@@ -122,10 +138,12 @@ function renderColumns(block: ColumnsBlock, branding: BrandingConfig): string {
 }
 
 function renderSocial(block: SocialBlock): string {
-  const icons = block.links.map(link => {
-    const svg = renderIconSvg(link.platform, block.iconSize, block.color);
-    return `<a href="${link.url}" style="display:inline-block;margin:0 6px;text-decoration:none;">${svg}</a>`;
-  }).join('');
+  const icons = block.links
+    .map((link) => {
+      const svg = renderIconSvg(link.platform, block.iconSize, block.color);
+      return `<a href="${link.url}" style="display:inline-block;margin:0 6px;text-decoration:none;">${svg}</a>`;
+    })
+    .join('');
   return `<div style="text-align:${block.align};padding:12px 0;">${icons}</div>`;
 }
 
@@ -137,7 +155,7 @@ function renderSocial(block: SocialBlock): string {
  */
 export function typographyCss(branding: BrandingConfig, scope = ''): string {
   const stacks = getFontStacks(branding);
-  const sel = (tags: string[]) => tags.map(t => (scope ? `${scope} ${t}` : t)).join(',');
+  const sel = (tags: string[]) => tags.map((t) => (scope ? `${scope} ${t}` : t)).join(',');
   return [
     `${sel(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])}{font-family:${stacks.heading}}`,
     `${sel(['blockquote'])}{font-family:${stacks.quote}}`,
@@ -148,7 +166,9 @@ export function typographyCss(branding: BrandingConfig, scope = ''): string {
 
 function emailShell(body: string, branding: BrandingConfig, title: string): string {
   const { attribution } = APP_CONFIG;
-  const fontLinks = getFontUrls(branding).map(url => `<link href="${url}" rel="stylesheet">`).join('\n');
+  const fontLinks = getFontUrls(branding)
+    .map((url) => `<link href="${url}" rel="stylesheet">`)
+    .join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -189,20 +209,32 @@ ${fontLinks}
 // ── Public API ────────────────────────────────────────────────
 
 export function renderBlocksToEmailHtml(blocks: Block[], branding: BrandingConfig, title = 'Email'): string {
-  const bodyParts = blocks.map(block => {
+  const bodyParts = blocks.map((block) => {
     switch (block.type) {
-      case 'markdown': return renderMarkdown(block, branding);
-      case 'header':   return renderHeader(block, branding);
-      case 'footer':   return renderFooter(block, branding);
-      case 'badge':    return renderBadge(block, branding);
-      case 'divider':  return renderDivider(block);
-      case 'image':    return renderImage(block, branding);
-      case 'button':   return renderButton(block, branding);
-      case 'icon':     return renderIcon(block);
-      case 'font':     return renderFont(block);
-      case 'spacer':   return renderSpacer(block);
-      case 'columns':  return renderColumns(block, branding);
-      case 'social':   return renderSocial(block);
+      case 'markdown':
+        return renderMarkdown(block, branding);
+      case 'header':
+        return renderHeader(block, branding);
+      case 'footer':
+        return renderFooter(block, branding);
+      case 'badge':
+        return renderBadge(block, branding);
+      case 'divider':
+        return renderDivider(block);
+      case 'image':
+        return renderImage(block, branding);
+      case 'button':
+        return renderButton(block, branding);
+      case 'icon':
+        return renderIcon(block);
+      case 'font':
+        return renderFont(block);
+      case 'spacer':
+        return renderSpacer(block);
+      case 'columns':
+        return renderColumns(block, branding);
+      case 'social':
+        return renderSocial(block);
       default: {
         const _exhaustive: never = block;
         return String(_exhaustive);
@@ -218,26 +250,40 @@ export function renderBlocksToEmailHtml(blocks: Block[], branding: BrandingConfi
  * Does NOT inline styles — the browser handles class-based styling fine in preview.
  */
 export function renderBlocksToPreviewHtml(blocks: Block[], branding: BrandingConfig): string {
-  return blocks.map(block => {
-    switch (block.type) {
-      case 'markdown': return renderMarkdown(block, branding);
-      case 'header':   return renderHeader(block, branding);
-      case 'footer':   return renderFooter(block, branding);
-      case 'badge':    return renderBadge(block, branding);
-      case 'divider':  return renderDivider(block);
-      case 'image':    return renderImage(block, branding);
-      case 'button':   return renderButton(block, branding);
-      case 'icon':     return renderIcon(block);
-      case 'font':     return renderFont(block);
-      case 'spacer':   return renderSpacer(block);
-      case 'columns':  return renderColumns(block, branding);
-      case 'social':   return renderSocial(block);
-      default: {
-        const _exhaustive: never = block;
-        return String(_exhaustive);
+  return blocks
+    .map((block) => {
+      switch (block.type) {
+        case 'markdown':
+          return renderMarkdown(block, branding);
+        case 'header':
+          return renderHeader(block, branding);
+        case 'footer':
+          return renderFooter(block, branding);
+        case 'badge':
+          return renderBadge(block, branding);
+        case 'divider':
+          return renderDivider(block);
+        case 'image':
+          return renderImage(block, branding);
+        case 'button':
+          return renderButton(block, branding);
+        case 'icon':
+          return renderIcon(block);
+        case 'font':
+          return renderFont(block);
+        case 'spacer':
+          return renderSpacer(block);
+        case 'columns':
+          return renderColumns(block, branding);
+        case 'social':
+          return renderSocial(block);
+        default: {
+          const _exhaustive: never = block;
+          return String(_exhaustive);
+        }
       }
-    }
-  }).join('\n');
+    })
+    .join('\n');
 }
 
 // ── CSS inliner for export ────────────────────────────────────
@@ -248,38 +294,38 @@ export function renderBlocksToPreviewHtml(blocks: Block[], branding: BrandingCon
  * This is intentionally limited — most email output uses inline styles already.
  */
 const TAILWIND_LOOKUP: Record<string, string> = {
-  'text-center':   'text-align:center',
-  'text-left':     'text-align:left',
-  'text-right':    'text-align:right',
-  'font-bold':     'font-weight:700',
+  'text-center': 'text-align:center',
+  'text-left': 'text-align:left',
+  'text-right': 'text-align:right',
+  'font-bold': 'font-weight:700',
   'font-semibold': 'font-weight:600',
-  'font-medium':   'font-weight:500',
-  'underline':     'text-decoration:underline',
-  'italic':        'font-style:italic',
-  'p-4':           'padding:16px',
-  'p-6':           'padding:24px',
-  'px-4':          'padding-left:16px;padding-right:16px',
-  'py-2':          'padding-top:8px;padding-bottom:8px',
-  'mt-4':          'margin-top:16px',
-  'mb-4':          'margin-bottom:16px',
-  'mx-auto':       'margin-left:auto;margin-right:auto',
-  'w-full':        'width:100%',
-  'max-w-lg':      'max-width:32rem',
-  'rounded':       'border-radius:4px',
-  'rounded-full':  'border-radius:9999px',
-  'rounded-lg':    'border-radius:8px',
-  'flex':          'display:flex',
-  'inline-block':  'display:inline-block',
-  'block':         'display:block',
-  'hidden':        'display:none',
+  'font-medium': 'font-weight:500',
+  underline: 'text-decoration:underline',
+  italic: 'font-style:italic',
+  'p-4': 'padding:16px',
+  'p-6': 'padding:24px',
+  'px-4': 'padding-left:16px;padding-right:16px',
+  'py-2': 'padding-top:8px;padding-bottom:8px',
+  'mt-4': 'margin-top:16px',
+  'mb-4': 'margin-bottom:16px',
+  'mx-auto': 'margin-left:auto;margin-right:auto',
+  'w-full': 'width:100%',
+  'max-w-lg': 'max-width:32rem',
+  rounded: 'border-radius:4px',
+  'rounded-full': 'border-radius:9999px',
+  'rounded-lg': 'border-radius:8px',
+  flex: 'display:flex',
+  'inline-block': 'display:inline-block',
+  block: 'display:block',
+  hidden: 'display:none',
 };
 
 function extractTailwindCss(html: string): string {
   const classPattern = /class="([^"]+)"/g;
-  const allClasses   = new Set<string>();
+  const allClasses = new Set<string>();
   let m: RegExpExecArray | null;
   while ((m = classPattern.exec(html)) !== null) {
-    m[1].split(/\s+/).forEach(cls => allClasses.add(cls));
+    m[1].split(/\s+/).forEach((cls) => allClasses.add(cls));
   }
   const rules: string[] = [];
   for (const cls of allClasses) {
@@ -293,8 +339,6 @@ function extractTailwindCss(html: string): string {
 export async function inlineEmailStyles(html: string): Promise<string> {
   const extraCss = extractTailwindCss(html);
   // Inject the generated CSS into the HTML before inlining
-  const htmlWithCss = extraCss
-    ? html.replace('</head>', `<style>${extraCss}</style></head>`)
-    : html;
+  const htmlWithCss = extraCss ? html.replace('</head>', `<style>${extraCss}</style></head>`) : html;
   return juice(htmlWithCss, { removeStyleTags: false, preserveImportant: true });
 }
