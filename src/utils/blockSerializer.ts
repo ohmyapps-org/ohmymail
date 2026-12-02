@@ -1,8 +1,17 @@
 import { nanoid } from 'nanoid';
 import type {
-  Block, BlockId, BlockType,
-  MarkdownBlock, HeaderBlock, FooterBlock, ImageBlock,
-  IconBlock, FontBlock, SocialBlock, InlineBlock, SocialLink,
+  Block,
+  BlockId,
+  BlockType,
+  MarkdownBlock,
+  HeaderBlock,
+  FooterBlock,
+  ImageBlock,
+  IconBlock,
+  FontBlock,
+  SocialBlock,
+  InlineBlock,
+  SocialLink,
 } from '../types';
 import { DIVIDER_COLOR } from '../constants';
 import { normalizeHex } from '../utils';
@@ -10,35 +19,40 @@ import { normalizeHex } from '../utils';
 // ── Serializer ────────────────────────────────────────────────
 
 function serializeProps(block: Omit<Block, 'id' | 'type'>): string {
-  return Object.entries(block)
-    // undefined = "follow the branding theme"; leave the key out so it round-trips as inherited
-    .filter(([, v]) => v !== undefined)
-    .map(([k, v]) => {
-      if (Array.isArray(v)) return `${k}: ${JSON.stringify(v)}`;
-      if (typeof v === 'string') return `${k}: "${v}"`;
-      return `${k}: ${String(v)}`;
-    })
-    .join('\n');
+  return (
+    Object.entries(block)
+      // undefined = "follow the branding theme"; leave the key out so it round-trips as inherited
+      .filter(([, v]) => v !== undefined)
+      .map(([k, v]) => {
+        if (Array.isArray(v)) return `${k}: ${JSON.stringify(v)}`;
+        if (typeof v === 'string') return `${k}: "${v}"`;
+        return `${k}: ${String(v)}`;
+      })
+      .join('\n')
+  );
 }
 
 export function serializeBlocks(blocks: Block[]): string {
-  return blocks.map(block => {
-    if (block.type === 'markdown') {
-      return (block as MarkdownBlock).content;
-    }
-    const { id: _id, type, ...rest } = block;
-    return `:::${type}\n${serializeProps(rest as Omit<Block, 'id' | 'type'>)}\n:::`;
-  }).join('\n\n');
+  return blocks
+    .map((block) => {
+      if (block.type === 'markdown') {
+        return (block as MarkdownBlock).content;
+      }
+      const { id: _id, type, ...rest } = block;
+      return `:::${type}\n${serializeProps(rest as Omit<Block, 'id' | 'type'>)}\n:::`;
+    })
+    .join('\n\n');
 }
 
 // ── Deserializer ──────────────────────────────────────────────
 
-function newId(): BlockId { return nanoid(8); }
+function newId(): BlockId {
+  return nanoid(8);
+}
 
 function parseValue(v: string): string | number | boolean {
   const trimmed = v.trim();
-  if ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+  if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
     return trimmed.slice(1, -1);
   }
   if (!isNaN(Number(trimmed)) && trimmed !== '') return Number(trimmed);
@@ -55,7 +69,11 @@ function parseProps(lines: string[]): Record<string, unknown> {
     const key = line.slice(0, colonIdx).trim();
     const rawVal = line.slice(colonIdx + 1).trim();
     if (rawVal.startsWith('[') || rawVal.startsWith('{')) {
-      try { result[key] = JSON.parse(rawVal); } catch { result[key] = rawVal; }
+      try {
+        result[key] = JSON.parse(rawVal);
+      } catch {
+        result[key] = rawVal;
+      }
     } else {
       result[key] = parseValue(rawVal);
     }
@@ -70,9 +88,7 @@ function optString(v: unknown): string | undefined {
 
 /** Normalizes legacy persisted data (e.g. rgba() divider colors) to the current schema. */
 export function migrateBlocks(blocks: Block[]): Block[] {
-  return blocks.map(b => b.type === 'divider'
-    ? { ...b, color: normalizeHex(b.color, DIVIDER_COLOR) }
-    : b);
+  return blocks.map((b) => (b.type === 'divider' ? { ...b, color: normalizeHex(b.color, DIVIDER_COLOR) } : b));
 }
 
 function buildBlock(type: BlockType, props: Record<string, unknown>): Block {
@@ -81,100 +97,111 @@ function buildBlock(type: BlockType, props: Record<string, unknown>): Block {
   switch (type) {
     case 'header':
       return {
-        id, type: 'header',
-        logoUrl:   String(props.logoUrl ?? ''),
-        title:     optString(props.title),
-        bg:        optString(props.bg),
+        id,
+        type: 'header',
+        logoUrl: String(props.logoUrl ?? ''),
+        title: optString(props.title),
+        bg: optString(props.bg),
         textColor: optString(props.textColor),
-        height:    Number(props.height ?? 80),
-        radius:    optString(props.radius),
-        align:     (props.align as HeaderBlock['align']) ?? 'center',
+        height: Number(props.height ?? 80),
+        radius: optString(props.radius),
+        align: (props.align as HeaderBlock['align']) ?? 'center',
       };
     case 'footer':
       return {
-        id, type: 'footer',
-        bg:        optString(props.bg),
-        text:      String(props.text ?? ''),
+        id,
+        type: 'footer',
+        bg: optString(props.bg),
+        text: String(props.text ?? ''),
         textColor: optString(props.textColor),
-        radius:    optString(props.radius),
-        align:     props.align as FooterBlock['align'],
+        radius: optString(props.radius),
+        align: props.align as FooterBlock['align'],
       };
     case 'badge':
       return {
-        id, type: 'badge',
-        label:    String(props.label    ?? 'Badge'),
-        color:    String(props.color    ?? '#1D4ED8'),
-        bg:       String(props.bg       ?? '#EFF6FF'),
-        radius:   optString(props.radius),
+        id,
+        type: 'badge',
+        label: String(props.label ?? 'Badge'),
+        color: String(props.color ?? '#1D4ED8'),
+        bg: String(props.bg ?? '#EFF6FF'),
+        radius: optString(props.radius),
         fontSize: String(props.fontSize ?? '12px'),
       };
     case 'divider':
       return {
-        id, type: 'divider',
-        color:     normalizeHex(String(props.color ?? DIVIDER_COLOR), DIVIDER_COLOR),
+        id,
+        type: 'divider',
+        color: normalizeHex(String(props.color ?? DIVIDER_COLOR), DIVIDER_COLOR),
         thickness: Number(props.thickness ?? 1),
-        margin:    String(props.margin    ?? '24px 0'),
+        margin: String(props.margin ?? '24px 0'),
       };
     case 'image':
       return {
-        id, type: 'image',
-        src:    String(props.src    ?? ''),
-        alt:    String(props.alt    ?? ''),
-        width:  String(props.width  ?? '100%'),
-        align:  (props.align as ImageBlock['align']) ?? 'center',
+        id,
+        type: 'image',
+        src: String(props.src ?? ''),
+        alt: String(props.alt ?? ''),
+        width: String(props.width ?? '100%'),
+        align: (props.align as ImageBlock['align']) ?? 'center',
         radius: optString(props.radius),
       };
     case 'button':
       return {
-        id, type: 'button',
-        label:    String(props.label    ?? 'Click Here'),
-        href:     String(props.href     ?? '#'),
-        bg:       String(props.bg       ?? '#4988C4'),
-        color:    String(props.color    ?? '#ffffff'),
-        radius:   optString(props.radius),
+        id,
+        type: 'button',
+        label: String(props.label ?? 'Click Here'),
+        href: String(props.href ?? '#'),
+        bg: String(props.bg ?? '#4988C4'),
+        color: String(props.color ?? '#ffffff'),
+        radius: optString(props.radius),
         fontSize: String(props.fontSize ?? '15px'),
       };
     case 'icon':
       return {
-        id, type: 'icon',
-        name:  String(props.name  ?? 'star'),
-        size:  Number(props.size  ?? 24),
+        id,
+        type: 'icon',
+        name: String(props.name ?? 'star'),
+        size: Number(props.size ?? 24),
         color: String(props.color ?? 'currentColor'),
         align: (props.align as IconBlock['align']) ?? 'center',
       };
     case 'font':
       return {
-        id, type: 'font',
+        id,
+        type: 'font',
         family: String(props.family ?? 'Inter'),
-        url:    String(props.url    ?? ''),
+        url: String(props.url ?? ''),
         target: (props.target as FontBlock['target']) ?? 'all',
-        size:   String(props.size   ?? '16px'),
+        size: String(props.size ?? '16px'),
         weight: String(props.weight ?? '400'),
       };
     case 'spacer':
       return {
-        id, type: 'spacer',
+        id,
+        type: 'spacer',
         height: Number(props.height ?? 24),
       };
     case 'columns': {
-      const left  = (props.left  as InlineBlock[] | undefined) ?? [];
+      const left = (props.left as InlineBlock[] | undefined) ?? [];
       const right = (props.right as InlineBlock[] | undefined) ?? [];
       return {
-        id, type: 'columns',
+        id,
+        type: 'columns',
         left,
         right,
-        gap:       String(props.gap       ?? '24px'),
+        gap: String(props.gap ?? '24px'),
         leftWidth: String(props.leftWidth ?? '50%'),
       };
     }
     case 'social': {
       const links = (props.links as SocialLink[] | undefined) ?? [];
       return {
-        id, type: 'social',
+        id,
+        type: 'social',
         links,
         iconSize: Number(props.iconSize ?? 24),
-        color:    String(props.color    ?? '#4988C4'),
-        align:    (props.align as SocialBlock['align']) ?? 'center',
+        color: String(props.color ?? '#4988C4'),
+        align: (props.align as SocialBlock['align']) ?? 'center',
       };
     }
     case 'markdown':
@@ -184,8 +211,18 @@ function buildBlock(type: BlockType, props: Record<string, unknown>): Block {
 }
 
 const KNOWN_BLOCK_TYPES = new Set<BlockType>([
-  'markdown', 'header', 'footer', 'badge', 'divider',
-  'image', 'button', 'icon', 'font', 'spacer', 'columns', 'social',
+  'markdown',
+  'header',
+  'footer',
+  'badge',
+  'divider',
+  'image',
+  'button',
+  'icon',
+  'font',
+  'spacer',
+  'columns',
+  'social',
 ]);
 
 export function deserializeBlocks(raw: string): Block[] {
@@ -210,9 +247,9 @@ export function deserializeBlocks(raw: string): Block[] {
     }
     lastIndex = match.index + match[0].length;
 
-    const typeName  = match[1] as BlockType;
-    const bodyLines = match[2].split('\n').filter(l => l.trim());
-    const props     = parseProps(bodyLines);
+    const typeName = match[1] as BlockType;
+    const bodyLines = match[2].split('\n').filter((l) => l.trim());
+    const props = parseProps(bodyLines);
 
     if (KNOWN_BLOCK_TYPES.has(typeName)) {
       blocks.push(buildBlock(typeName, props));

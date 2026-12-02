@@ -1,4 +1,8 @@
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -16,12 +20,26 @@ body {
   display: block;
 }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(77, 136, 196, 0.4); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(77, 136, 196, 0.7); }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(77, 136, 196, 0.4);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(77, 136, 196, 0.7);
+}
 
 @media print {
-  body { overflow: visible; }
-  #root { overflow: visible; }
+  body {
+    overflow: visible;
+  }
+  #root {
+    overflow: visible;
+  }
 }
